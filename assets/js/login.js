@@ -14,8 +14,8 @@ const spinner    = document.getElementById('spinnerMasuk');
 const teksBtn    = document.getElementById('teksMasuk');
 
 const AKUN_DUMMY = [
-  { identitas: 'anggota@organisasi.id', kataSandi: 'password123', tujuan: 'dashboard-anggota.html' },
-  { identitas: 'admin@organisasi.id',   kataSandi: 'admin123',    tujuan: 'admin-dashboard.html' },
+  { identitas: 'anggota@organisasi.id', kataSandi: 'password123', tujuan: 'anggota/dashboard-anggota.html' },
+  { identitas: 'admin@organisasi.id',   kataSandi: 'admin123',    tujuan: 'admin/admin-dashboard.html' },
 ];
 
 /* ---------- Helper tampilan ---------- */
@@ -94,8 +94,8 @@ inputId.addEventListener('input', () => bersihkanInvalid(inputId, fbId));
 inputSandi.addEventListener('input', () => bersihkanInvalid(inputSandi, fbSandi));
 
 /* ---------- Pratinjau state untuk pencocokan dengan Figma ----------
-   login.html?state=error    -> tampilan error
-   login.html?state=loading  -> tampilan loading               */
+   index.php?state=error    -> tampilan error
+   index.php?state=loading  -> tampilan loading               */
 const state = new URLSearchParams(window.location.search).get('state');
 if (state === 'error') {
   tampilkanGagal();

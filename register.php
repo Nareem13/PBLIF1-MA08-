@@ -92,7 +92,7 @@
       </form>
 
       <p class="auth-help">
-        Sudah punya akun? <a href="login.html">Masuk</a>
+        Sudah punya akun? <a href="index.php">Masuk</a>
       </p>
     </div>
 
@@ -111,7 +111,7 @@
         <span>Status akun: Menunggu persetujuan</span>
       </div>
 
-      <a href="login.html" class="btn btn-outline-primary w-100">Kembali ke halaman masuk</a>
+      <a href="index.php" class="btn btn-outline-primary w-100">Kembali ke halaman masuk</a>
     </div>
 
   </main>

@@ -10,15 +10,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-  <link href="assets/css/style.css" rel="stylesheet">
-  <link href="assets/css/admin.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/admin.css" rel="stylesheet">
 </head>
 <body class="admin-body">
 
   <!-- ================= SIDEBAR ================= -->
   <aside class="admin-sidebar" aria-label="Menu admin">
     <a class="sidebar-brand" href="admin-dashboard.html">
-      <img src="assets/img/logo.png" alt="" width="44" height="31">
+      <img src="../assets/img/logo.png" alt="" width="44" height="31">
       <span>Agenda Kegiatan</span>
     </a>
 
@@ -29,11 +29,12 @@
         <li><a class="sidebar-link" href="admin-kategori.html"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
         <li><a class="sidebar-link" href="admin-anggota.html"><i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus</a></li>
         <li><a class="sidebar-link" href="admin-rekap.html"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
+        <li><a class="sidebar-link" href="admin-rekap-kehadiran.html"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
       </ul>
     </nav>
 
     <ul class="sidebar-menu sidebar-logout">
-      <li><a class="sidebar-link" href="login.html"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Keluar</a></li>
+      <li><a class="sidebar-link" href="../index.php"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Keluar</a></li>
     </ul>
   </aside>
 
@@ -53,12 +54,12 @@
         <div class="dropdown">
           <button class="user-menu dropdown-toggle" type="button" data-bs-toggle="dropdown"
                   aria-expanded="false" aria-label="Menu pengguna Admin Pengurus">
-            <img src="assets/img/foto-profil.jpg" alt="" class="user-avatar" width="32" height="32">
+            <img src="../assets/img/profile.jpg" alt="" class="user-avatar" width="32" height="32">
             <span class="user-name">Admin Pengurus</span>
             <i class="fa-solid fa-chevron-down user-chevron" aria-hidden="true"></i>
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="login.html"><i class="fa-solid fa-right-from-bracket fa-fw me-2" aria-hidden="true"></i>Keluar</a></li>
+            <li><a class="dropdown-item" href="../index.php"><i class="fa-solid fa-right-from-bracket fa-fw me-2" aria-hidden="true"></i>Keluar</a></li>
           </ul>
         </div>
       </div>
@@ -84,6 +85,7 @@
           <p class="page-subtitle">Detail kegiatan dan daftar peserta.</p>
         </div>
         <div class="admin-actions">
+          <a href="admin-kehadiran.html?id=1" class="btn btn-primary" id="tombolKehadiran">Kelola Kehadiran</a>
           <a href="admin-kegiatan-form.html?id=1" class="btn btn-outline-primary" id="tombolUbah">Ubah</a>
           <button type="button" class="btn btn-light border" id="tombolHapus" data-hapus data-jenis="kegiatan"
                   data-nama="Rapat Koordinasi Bulanan" data-alihan="admin-kegiatan.html?pesan=kegiatan-dihapus">Hapus</button>
@@ -146,10 +148,10 @@
             <table class="table table-hover table-admin table-peserta align-middle">
               <caption class="visually-hidden">Daftar peserta kegiatan</caption>
               <colgroup>
-                <col style="width: 7%"><col style="width: 42%"><col style="width: 16%"><col style="width: 28%"><col style="width: 7%">
+                <col style="width: 6%"><col style="width: 24%"><col style="width: 13%"><col style="width: 24%"><col style="width: 17%"><col style="width: 16%">
               </colgroup>
               <thead>
-                <tr><th scope="col">No</th><th scope="col">Nama</th><th scope="col">Peran</th><th scope="col">Email</th><th scope="col">Aksi</th></tr>
+                <tr><th scope="col">No</th><th scope="col">Nama</th><th scope="col">Peran</th><th scope="col">Email</th><th scope="col">Kehadiran</th><th scope="col">Aksi</th></tr>
               </thead>
               <tbody id="tabelPeserta"></tbody>
             </table>
@@ -211,8 +213,17 @@
     </div>
   </div>
 
+  <!-- ================= MODAL UBAH KEHADIRAN ================= -->
+  <div class="modal fade" id="modalUbahHadir" tabindex="-1" aria-labelledby="modalUbahHadirJudul" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><h2 class="modal-title" id="modalUbahHadirJudul">Ubah Kehadiran</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+      <div class="modal-body"><p>Peserta: <strong id="ubahHadirNama"></strong></p><fieldset><legend class="form-label">Status kehadiran</legend><div class="form-check mb-2"><input class="form-check-input" type="radio" name="kehadiran" id="r-hadir" value="hadir"><label class="form-check-label" for="r-hadir">Hadir</label></div><div class="form-check mb-2"><input class="form-check-input" type="radio" name="kehadiran" id="r-izin" value="izin"><label class="form-check-label" for="r-izin">Izin</label></div><div class="form-check mb-2"><input class="form-check-input" type="radio" name="kehadiran" id="r-sakit" value="sakit"><label class="form-check-label" for="r-sakit">Sakit</label></div><div class="form-check mb-2"><input class="form-check-input" type="radio" name="kehadiran" id="r-alpha" value="alpha"><label class="form-check-label" for="r-alpha">Alpha</label></div><div class="form-check mb-2"><input class="form-check-input" type="radio" name="kehadiran" id="r-belum" value="belum"><label class="form-check-label" for="r-belum">Belum diisi</label></div></fieldset></div>
+      <div class="modal-footer"><button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary" id="btnSimpanHadir">Simpan</button></div>
+    </div></div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/js/admin.js"></script>
-  <script src="assets/js/kegiatan-detail.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script src="../assets/js/kegiatan-detail.js"></script>
 </body>
 </html>

@@ -17,6 +17,8 @@
   };
   const KATEGORI = { rapat: 'Rapat', pelatihan: 'Pelatihan', sosial: 'Sosial', olahraga: 'Olahraga', lainnya: 'Lainnya' };
   const PER_HALAMAN = 6;
+  const HADIR_LABEL = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpha: 'Alpha', belum: 'Belum diisi' };
+  const HADIR_KELAS = { hadir: 'bg-success-subtle text-success-emphasis', izin: 'bg-info-subtle text-info-emphasis', sakit: 'bg-warning-subtle text-warning-emphasis', alpha: 'bg-danger-subtle text-danger-emphasis', belum: 'bg-secondary-subtle text-secondary-emphasis' };
 
   // Data dummy (id sama dengan daftar kegiatan & form)
   const KEGIATAN = {
@@ -82,6 +84,7 @@
   });
   $('tombolUbah').href = `admin-kegiatan-form.html?id=${param}`;
   $('tombolHapus').dataset.nama = kegiatan.nama;
+  $('tombolKehadiran').href = `admin-kehadiran.html?id=${param}`;
 
   /* ---------- Tambah Peserta: hanya untuk kegiatan yang belum selesai/batal ---------- */
   const tombolTambah = $('tombolTambahPeserta');
@@ -101,7 +104,8 @@
 
   /* ---------- Daftar peserta ---------- */
   let total = kegiatan.jumlah;
-  let daftar = PESERTA.slice(0, Math.min(PESERTA.length, total));
+  let daftar = PESERTA.slice(0, Math.min(PESERTA.length, total)).map((p) => ({ ...p, hadir: 'belum' }));
+  const bisaUbahHadir = kegiatan.status === 'berlangsung' || kegiatan.status === 'selesai';
   let kata = '';
 
   const tbody = $('tabelPeserta');
@@ -129,7 +133,23 @@
       tr.appendChild(buatSel(p.nama, 'td-nama'));
       tr.appendChild(buatSel(p.peran));
       tr.appendChild(buatSel(p.email));
+      const tdH = document.createElement('td');
+      const bd = document.createElement('span');
+      bd.className = `badge rounded-pill status-badge ${HADIR_KELAS[p.hadir]}`;
+      bd.textContent = HADIR_LABEL[p.hadir];
+      tdH.appendChild(bd);
+      tr.appendChild(tdH);
       const aksi = document.createElement('td');
+      aksi.className = 'aksi';
+      const ubah = document.createElement('button');
+      ubah.type = 'button';
+      ubah.className = 'btn-icon';
+      ubah.dataset.ubahHadir = p.email;
+      ubah.disabled = !bisaUbahHadir;
+      ubah.title = bisaUbahHadir ? 'Ubah kehadiran' : 'Kehadiran hanya dapat diubah pada kegiatan berlangsung atau selesai';
+      ubah.setAttribute('aria-label', `Ubah kehadiran ${p.nama}`);
+      ubah.innerHTML = '<i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>';
+      aksi.appendChild(ubah);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn-icon';
@@ -146,7 +166,7 @@
       const tr = document.createElement('tr');
       tr.className = 'tabel-kosong';
       const td = document.createElement('td');
-      td.colSpan = 5;
+      td.colSpan = 6;
       td.textContent = q ? 'Tidak ada peserta yang cocok' : 'Belum ada peserta';
       tr.appendChild(td);
       tbody.appendChild(tr);
@@ -182,6 +202,28 @@
       buat('&rsaquo;', { label: 'Halaman berikutnya' });
     }
   }
+
+  /* ---------- Ubah kehadiran ---------- */
+  let sasaranHadir = null;
+  tbody.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-ubah-hadir]');
+    if (!t || t.disabled) return;
+    sasaranHadir = t.dataset.ubahHadir;
+    const p = daftar.find((x) => x.email === sasaranHadir);
+    $('ubahHadirNama').textContent = p.nama;
+    const r = document.querySelector(`input[name="kehadiran"][value="${p.hadir}"]`);
+    if (r) r.checked = true;
+    bootstrap.Modal.getOrCreateInstance($('modalUbahHadir')).show();
+  });
+  $('btnSimpanHadir').addEventListener('click', () => {
+    const pilih = document.querySelector('input[name="kehadiran"]:checked');
+    const p = daftar.find((x) => x.email === sasaranHadir);
+    if (!pilih || !p) return;
+    p.hadir = pilih.value;
+    bootstrap.Modal.getOrCreateInstance($('modalUbahHadir')).hide();
+    gambar();
+    tampilkanToast(`Kehadiran ${p.nama} diubah menjadi ${HADIR_LABEL[p.hadir]}.`, 'sukses');
+  });
 
   /* ---------- Modal Tambah Peserta ---------- */
   const modalEl = $('modalTambahPeserta');
@@ -258,7 +300,7 @@
   $('btnTambahkan').addEventListener('click', () => {
     if (!dipilih.size) return;
     const baru = ANGGOTA.filter((a) => dipilih.has(a.email));
-    daftar = daftar.concat(baru);
+    daftar = daftar.concat(baru.map((a) => ({ ...a, hadir: 'belum' })));
     total += baru.length;
     const n = baru.length;
     dipilih.clear();

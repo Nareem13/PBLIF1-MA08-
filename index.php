@@ -27,7 +27,7 @@
       <!-- Form login -->
       <form id="formLogin" action="#" method="post" novalidate>
 
-        <!-- Alert error (disembunyikan sampai login gagal) -->
+        <!-- pesan eror -->
         <div id="alertLogin" class="alert alert-danger auth-alert d-none auth-field" role="alert">
           <i class="fa-solid fa-circle-exclamation mt-1" aria-hidden="true"></i>
           <span id="alertLoginPesan">Email atau kata sandi salah. Silakan coba lagi.</span>
@@ -71,7 +71,7 @@
       </form>
 
       <p class="auth-help">
-        Belum punya akun? <a href="register.html">Daftar sekarang</a>
+        Belum punya akun? <a href="register.php">Daftar sekarang</a>
       </p>
 
     </div>
