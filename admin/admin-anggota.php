@@ -55,7 +55,7 @@
                     </a>
                 </li>
                 <li>
-                    <a class="sidebar-link active" href="anggota.php" aria-current="page">
+                    <a class="sidebar-link active" href="admin-anggota.php" aria-current="page">
                         <i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus
                     </a>
                 </li>
@@ -131,7 +131,7 @@
                 <div>
                     <h1 class="page-title">Anggota &amp; Pengurus</h1>
                     <p class="page-subtitle">
-                        Kelola data anggota, pengurus, dan pendaftar baru.
+                        Kelola data anggota dan pengurus.
                     </p>
                 </div>
 
@@ -141,112 +141,130 @@
 
             </div>
 
-            <div class="nav nav-pills status-pills" role="group" aria-label="Filter status anggota">
-              <?php
-              // menghitung jumlah anggota berdasarkan status
-              include '../php/koneksi.php';
-              $q_semua   = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah FROM anggota WHERE status = 'aktif' OR status = 'nonaktif'");
-              $d_semua   = mysqli_fetch_assoc($q_semua);
-              $jml_semua = $d_semua['jumlah'];
-              
-              // menghitung jumlah aktif anggota berdasarkan status
-              $q_aktif   = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah FROM anggota WHERE status = 'aktif'");
-              $d_aktif   = mysqli_fetch_assoc($q_aktif);
-              $jml_aktif = $d_aktif['jumlah'];
+            <?php
+            include '../php/koneksi.php';
 
-              // menghitung jumlah menunggu anggota berdasarkan status
-              $q_menunggu   = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah FROM anggota WHERE status = 'menunggu'");
-              $d_menunggu   = mysqli_fetch_assoc($q_menunggu);
-              $jml_menunggu = $d_menunggu['jumlah'];
+            // pesan hasil aksi (tambah, ubah, hapus)
+            $daftarPesan = [
+                'tambah'  => 'Anggota berhasil ditambahkan.',
+                'edit'    => 'Anggota berhasil diperbarui.',
+                'hapus'   => 'Anggota berhasil dihapus.',
+                'dipakai' => 'Anggota tidak bisa dihapus karena masih menjadi PIC kegiatan.',
+                'nim_ada' => 'NIM sudah dipakai anggota lain.',
+                'email_ada' => 'Email sudah dipakai anggota lain.',
+                'gagal'   => 'Aksi gagal dijalankan. Periksa isian Anda.',
+            ];
+            $kunciPesan = isset($_GET['pesan']) ? $_GET['pesan'] : '';
+            $pesan = isset($daftarPesan[$kunciPesan]) ? $daftarPesan[$kunciPesan] : '';
 
-              // Hitung anggota yang nonaktif
-              $q_nonaktif   = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah FROM anggota WHERE status = 'nonaktif'");
-              $d_nonaktif   = mysqli_fetch_assoc($q_nonaktif);
-              $jml_nonaktif = $d_nonaktif['jumlah'];
-              
+            // parameter filter dari URL
+            $cari    = isset($_GET['cari'])    ? trim($_GET['cari']) : '';
+            $peran   = isset($_GET['peran'])   ? $_GET['peran']      : '';
+            $tahun   = isset($_GET['tahun'])   ? $_GET['tahun']      : '';
+            $status  = isset($_GET['status'])  ? $_GET['status']     : '';
 
-              // url parameter untuk filter status
-              $status = isset($_GET['status']) ? $_GET['status'] : '';
-              $cari   = isset($_GET['cari'])   ? $_GET['cari']   : '';
-              $peran  = isset($_GET['peran'])  ? $_GET['peran']  : '';
-              $tahun  = isset($_GET['tahun'])  ? $_GET['tahun']  : '';
+            if (!in_array($peran, ['Pengurus', 'Anggota'])) {
+                $peran = '';
+            }
+            if (!ctype_digit($tahun)) {
+                $tahun = '';
+            }
+            if (!in_array($status, ['', 'aktif', 'menunggu', 'nonaktif'], true)) {
+                $status = '';
+            }
+            $cari_aman    = mysqli_real_escape_string($koneksi, $cari);
 
-              // Cek nilai supaya aman
-              if (!in_array($status, ['aktif', 'menunggu', 'nonaktif'])) {
-                  $status = '';
-              }
-              if (!in_array($peran, ['Pengurus', 'Anggota'])) {
-                  $peran = '';
-              }
-              if (!ctype_digit($tahun)) {
-                  $tahun = '';
-              }
-              $cari_aman = mysqli_real_escape_string($koneksi, $cari);
+            // Kumpulkan syarat WHERE
+            $syarat = [];
+            if ($cari != '') {
+                $syarat[] = "(nama LIKE '%$cari_aman%' OR email LIKE '%$cari_aman%' OR nim LIKE '%$cari_aman%')";
+            }
+            if ($peran != '') {
+                $syarat[] = "peran = '$peran'";
+            }
+            if ($tahun != '') {
+                $syarat[] = "YEAR(bergabung) = $tahun";
+            }
 
-              // Kumpulkan syarat WHERE
-              $syarat = [];
+            // Hitungan status mengikuti filter pencarian, peran, dan tahun.
+            $whereDasarSql = '';
+            if (count($syarat) > 0) {
+                $whereDasarSql = " WHERE " . implode(" AND ", $syarat);
+            }
+            $jumlahStatus = ['aktif' => 0, 'menunggu' => 0, 'nonaktif' => 0];
+            $queryStatus = mysqli_query(
+                $koneksi,
+                "SELECT status, COUNT(*) AS total FROM anggota" . $whereDasarSql . " GROUP BY status"
+            );
+            while ($barisStatus = mysqli_fetch_assoc($queryStatus)) {
+                $kunciStatus = strtolower((string) $barisStatus['status']);
+                if (isset($jumlahStatus[$kunciStatus])) {
+                    $jumlahStatus[$kunciStatus] = (int) $barisStatus['total'];
+                }
+            }
+            $jumlahSemuaQuery = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM anggota" . $whereDasarSql);
+            $jumlahSemua = (int) mysqli_fetch_assoc($jumlahSemuaQuery)['total'];
 
-              if ($status != '') {
-                  $syarat[] = "status = '$status'";
-              } else {
-                  $syarat[] = "status IN ('aktif', 'nonaktif')";
-              }
-              if ($cari != '') {
-                  $syarat[] = "(nama LIKE '%$cari_aman%' OR email LIKE '%$cari_aman%')";
-              }
-              if ($peran != '') {
-                  $syarat[] = "peran = '$peran'";
-              }
-              if ($tahun != '') {
-                  $syarat[] = "YEAR(tanggal_bergabung) = $tahun";
-              }
+            if ($status !== '') {
+                $syarat[] = "status = '$status'";
+            }
+            $whereSql = count($syarat) > 0 ? " WHERE " . implode(" AND ", $syarat) : '';
 
-              // Susun query
-              $whereSql = '';
-              if (count($syarat) > 0) {
-                  $whereSql = " WHERE " . implode(" AND ", $syarat);
-              }
+            $limit = 10;
+            $page = isset($_GET['page']) && ctype_digit($_GET['page']) ? (int) $_GET['page'] : 1;
+            $countQuery = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM anggota" . $whereSql);
+            $totalAnggota = (int) mysqli_fetch_assoc($countQuery)['total'];
+            $totalHalaman = max(1, (int) ceil($totalAnggota / $limit));
+            $page = min(max($page, 1), $totalHalaman);
+            $offset = ($page - 1) * $limit;
+            $awalAnggota = $totalAnggota > 0 ? $offset + 1 : 0;
+            $akhirAnggota = min($offset + $limit, $totalAnggota);
 
-              $limit = 10;
-              $page = isset($_GET['page']) && ctype_digit($_GET['page']) ? (int) $_GET['page'] : 1;
-              $countQuery = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM anggota" . $whereSql);
-              $totalAnggota = (int) mysqli_fetch_assoc($countQuery)['total'];
-              $totalHalaman = max(1, (int) ceil($totalAnggota / $limit));
-              $page = min(max($page, 1), $totalHalaman);
-              $offset = ($page - 1) * $limit;
-              $awalAnggota = $totalAnggota > 0 ? $offset + 1 : 0;
-              $akhirAnggota = min($offset + $limit, $totalAnggota);
+            $sql = "SELECT * FROM anggota" . $whereSql . " ORDER BY id_anggota LIMIT $limit OFFSET $offset";
+            $parameterHalaman = array_filter([
+                'cari' => $cari,
+                'peran' => $peran,
+                'tahun' => $tahun,
+                'status' => $status,
+            ], function ($nilai) {
+                return $nilai !== '';
+            });
+            ?>
 
-              $sql = "SELECT * FROM anggota" . $whereSql . " LIMIT $limit OFFSET $offset";
-              $parameterHalaman = array_filter([
-                  'status' => $status,
-                  'cari' => $cari,
-                  'peran' => $peran,
-                  'tahun' => $tahun,
-              ], function ($nilai) {
-                  return $nilai !== '';
-              });
-              ?>
+            <?php if ($pesan): ?>
+                <div class="alert alert-info" role="status"><?php echo htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php endif; ?>
 
-
-
-                <a class="nav-link pill-status <?php if ($status == '') echo 'active'; ?>" href="anggota.php?status=">
-                    Semua<span class="pill-count"><?php echo $jml_semua; ?></span>
-                </a>
-
-                <a class="nav-link pill-status <?php if ($status == 'aktif') echo 'active'; ?>" href="anggota.php?status=aktif">
-                    Aktif<span class="pill-count"><?php echo $jml_aktif; ?></span>
-                </a>
-
-                <a class="nav-link pill-status <?php if ($status == 'menunggu') echo 'active'; ?>" href="anggota.php?status=menunggu">
-                    Menunggu persetujuan<span class="pill-count"><?php echo $jml_menunggu; ?></span>
-                </a>
-
-                <a class="nav-link pill-status <?php if ($status == 'nonaktif') echo 'active'; ?> " href="anggota.php?status=nonaktif">
-                    Nonaktif<span class="pill-count"><?php echo $jml_nonaktif; ?></span>
-                </a>
-
-            </div>
+            <nav class="nav nav-pills status-pills" aria-label="Filter status anggota">
+                <?php
+                $parameterFilter = array_filter([
+                    'cari' => $cari,
+                    'peran' => $peran,
+                    'tahun' => $tahun,
+                ], function ($nilai) {
+                    return $nilai !== '';
+                });
+                $filterStatus = [
+                    '' => ['label' => 'Semua', 'jumlah' => $jumlahSemua],
+                    'aktif' => ['label' => 'Aktif', 'jumlah' => $jumlahStatus['aktif']],
+                    'menunggu' => ['label' => 'Menunggu persetujuan', 'jumlah' => $jumlahStatus['menunggu']],
+                    'nonaktif' => ['label' => 'Nonaktif', 'jumlah' => $jumlahStatus['nonaktif']],
+                ];
+                foreach ($filterStatus as $nilaiStatus => $infoStatus):
+                    $parameterTautan = $parameterFilter;
+                    if ($nilaiStatus !== '') {
+                        $parameterTautan['status'] = $nilaiStatus;
+                    }
+                    $aktif = $status === $nilaiStatus;
+                ?>
+                    <a class="nav-link pill-status<?php echo $aktif ? ' active' : ''; ?>"
+                        href="admin-anggota.php<?php echo $parameterTautan ? '?' . htmlspecialchars(http_build_query($parameterTautan), ENT_QUOTES, 'UTF-8') : ''; ?>"
+                        <?php echo $aktif ? 'aria-current="page"' : ''; ?>>
+                        <?php echo htmlspecialchars($infoStatus['label'], ENT_QUOTES, 'UTF-8'); ?>
+                        <span class="pill-count"><?php echo (int) $infoStatus['jumlah']; ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
 
             <!-- ===== Panel: daftar anggota ===== -->
             <section class="card admin-section" id="panelDaftar" aria-labelledby="judulDaftar">
@@ -256,15 +274,14 @@
                 </div>
 
                 <form class="filter-admin filter-admin-3" id="formFilter" role="search"
-                    aria-label="Cari anggota" action="anggota.php" method="get">
+                    aria-label="Cari anggota" action="admin-anggota.php" method="get">
                     <?php if ($status !== ''): ?>
                         <input type="hidden" name="status" value="<?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>">
                     <?php endif; ?>
-
                     <div>
                         <label for="filterCari" class="form-label">Cari anggota</label>
                         <input type="search" class="form-control" id="filterCari" name="cari"
-                            value="<?php echo htmlspecialchars($cari, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Nama atau email">
+                            value="<?php echo htmlspecialchars($cari, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Nama, NIM, atau email">
                     </div>
 
                     <div>
@@ -287,7 +304,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary">Cari</button>
-                    <a href="anggota.php" class="btn btn-light border">Reset</a>
+                    <a href="admin-anggota.php" class="btn btn-light border">Reset</a>
 
                 </form>
 
@@ -301,19 +318,23 @@
                             </caption>
 
                             <colgroup>
-                                <col style="width: 31%">
-                                <col style="width: 21%">
+                                <col style="width: 11%">
+                                <col style="width: 18%">
+                                <col style="width: 18%">
+                                <col style="width: 9%">
+                                <col style="width: 9%">
+                                <col style="width: 11%">
                                 <col style="width: 10%">
-                                <col style="width: 13%">
-                                <col style="width: 12%">
-                                <col style="width: 13%">
+                                <col style="width: 14%">
                             </colgroup>
 
                             <thead>
                                 <tr>
+                                    <th scope="col">NIM</th>
                                     <th scope="col">Nama</th>
                                     <th scope="col">Email</th>
                                     <th scope="col">Peran</th>
+                                    <th scope="col">Jabatan</th>
                                     <th scope="col">Bergabung</th>
                                     <th scope="col">Status</th>
                                     <th scope="col">Aksi</th>
@@ -322,84 +343,86 @@
 
                             <tbody id="tabelAnggota">
                             <?php
-                            include '../php/koneksi.php';
                             $query = mysqli_query($koneksi, $sql);
-                            $no = 1;
-                            while ($data = mysqli_fetch_array($query)) {
+                            while ($data = mysqli_fetch_assoc($query)) {
+                                $id = (int) $data['id_anggota'];
+                                $statusAnggota = strtolower(trim((string) $data['status']));
+                                $labelStatus = [
+                                    'aktif' => 'Aktif',
+                                    'menunggu' => 'Menunggu persetujuan',
+                                    'nonaktif' => 'Nonaktif',
+                                ];
+                                $kelasStatus = [
+                                    'aktif' => 'bg-success-subtle text-success-emphasis',
+                                    'menunggu' => 'bg-warning-subtle text-warning-emphasis',
+                                    'nonaktif' => 'bg-secondary-subtle text-secondary-emphasis',
+                                ];
+                                $teksStatus = isset($labelStatus[$statusAnggota])
+                                    ? $labelStatus[$statusAnggota]
+                                    : ($statusAnggota !== '' ? ucfirst($statusAnggota) : 'Tidak diketahui');
+                                $gayaStatus = isset($kelasStatus[$statusAnggota])
+                                    ? $kelasStatus[$statusAnggota]
+                                    : 'bg-secondary-subtle text-secondary-emphasis';
                             ?>
                                 <tr>
-                                    <td class="td-nama"><?php echo $data['nama']; ?></td>
-                                    <td><?php echo $data['email']; ?></td>
-                                    <td class="td-peran"><?php echo $data['peran']; ?></td>
-                                    <td class="td-tanggal"><?php echo $data['tanggal_bergabung']; ?></td>
+                                    <td><?php echo htmlspecialchars($data['nim']); ?></td>
+                                    <td class="td-nama"><?php echo htmlspecialchars($data['nama']); ?></td>
+                                    <td><?php echo htmlspecialchars($data['email']); ?></td>
+                                    <td class="td-peran"><?php echo htmlspecialchars($data['peran']); ?></td>
+                                    <td><?php echo htmlspecialchars($data['jabatan']); ?></td>
+                                    <td class="td-tanggal"><?php echo date('d-m-Y', strtotime($data['bergabung'])); ?></td>
                                     <td>
-                                        <?php
-                                        if ($data['status'] == 'aktif') {
-                                            echo '<span class="badge rounded-pill status-badge bg-success-subtle text-success-emphasis">Aktif</span>';
-                                        } elseif ($data['status'] == 'menunggu') {
-                                            echo '<span class="badge rounded-pill status-badge bg-warning-subtle text-warning-emphasis">Menunggu</span>';
-                                        } elseif ($data['status'] == 'nonaktif') {
-                                            echo '<span class="badge rounded-pill status-badge bg-secondary-subtle text-secondary-emphasis">Nonaktif</span>';
-                                        }
-                                        ?>
+                                        <span class="badge rounded-pill status-badge <?php echo $gayaStatus; ?>">
+                                            <?php echo htmlspecialchars($teksStatus, ENT_QUOTES, 'UTF-8'); ?>
+                                        </span>
                                     </td>
-
                                     <td>
                                         <div class="aksi gap-1">
-                                            <?php if ($data['status'] === 'menunggu'): ?>
-                                                <form action="../php/anggota_setuju.php" method="post" class="d-inline">
-                                                    <input type="hidden" name="id" value="<?php echo (int) $data['id']; ?>">
-                                                    <button type="submit" class="btn btn-success">
-                                                        <i class="fa-solid fa-check" aria-hidden="true"></i>
-                                                    </button>
-                                                </form>
-                                                <form action="../php/anggota_tolak.php" method="post" class="d-inline" onsubmit="return confirm('Tolak dan hapus anggota ini?');">
-                                                    <input type="hidden" name="id" value="<?php echo (int) $data['id']; ?>">
-                                                    <button type="submit" class="btn btn-danger">
-                                                        <i class="fa-solid fa-x" aria-hidden="true"></i>
-                                                    </button>
-                                                </form>
-                                            <?php else: ?>
-                                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#lihatModal<?php echo $data['id']; ?>" aria-label="Hapus">
+                                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#lihatModal<?php echo $id; ?>" aria-label="Lihat">
                                                 <i class="fa-regular fa-eye" aria-hidden="true"></i>
                                             </button>
 
-                                            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $data['id']; ?>" aria-label="Edit">
+                                            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $id; ?>" aria-label="Edit">
                                                 <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                                             </button>
 
-                                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $data['id']; ?>" aria-label="Hapus">
+                                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $id; ?>" aria-label="Hapus">
                                                 <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
                                             </button>
-                                            <?php endif; ?>
                                         </div>
 
-                                        <?php if ($data['status'] !== 'menunggu'): ?>
                                         <!-- Lihat Modal -->
-                                        <div class="modal fade" id="lihatModal<?php echo $data['id']; ?>" tabindex="-1" aria-labelledby="lihatModalLabel<?php echo $data['id']; ?>" aria-hidden="true">
+                                        <div class="modal fade" id="lihatModal<?php echo $id; ?>" tabindex="-1" aria-labelledby="lihatModalLabel<?php echo $id; ?>" aria-hidden="true">
                                           <div class="modal-dialog">
                                             <div class="modal-content">
                                               <div class="modal-header">
-                                                <h5 class="modal-title" id="lihatModalLabel<?php echo $data['id']; ?>">Lihat Anggota</h5>
+                                                <h5 class="modal-title" id="lihatModalLabel<?php echo $id; ?>">Lihat Anggota</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                               </div>
                                               <div class="modal-body">
-                                                  <input type="hidden" name="id" value="<?php echo (int) $data['id']; ?>">
                                                   <div class="mb-3">
-                                                    <label for="nama<?php echo $data['id']; ?>" class="form-label">Nama</label>
-                                                    <input type="text" class="form-control" id="nama<?php echo $data['id']; ?>" name="nama" value="<?php echo $data['nama']; ?>" disabled>
+                                                    <label class="form-label">NIM</label>
+                                                    <input type="text" class="form-control" value="<?php echo htmlspecialchars($data['nim']); ?>" disabled>
                                                   </div>
                                                   <div class="mb-3">
-                                                    <label for="email<?php echo $data['id']; ?>" class="form-label">Email</label>
-                                                    <input type="email" class="form-control" id="email<?php echo $data['id']; ?>" name="email" value="<?php echo $data['email']; ?>" disabled>
+                                                    <label class="form-label">Nama</label>
+                                                    <input type="text" class="form-control" value="<?php echo htmlspecialchars($data['nama']); ?>" disabled>
                                                   </div>
                                                   <div class="mb-3">
-                                                    <label for="peran<?php echo $data['id']; ?>" class="form-label">Peran</label>
-                                                    <input type="text" class="form-control" id="peran<?php echo $data['id']; ?>" name="peran" value="<?php echo $data['peran']; ?>" disabled>
+                                                    <label class="form-label">Email</label>
+                                                    <input type="email" class="form-control" value="<?php echo htmlspecialchars($data['email']); ?>" disabled>
                                                   </div>
                                                   <div class="mb-3">
-                                                    <label for="status<?php echo $data['id']; ?>" class="form-label">Status</label>
-                                                    <input type="text" class="form-control" id="status<?php echo $data['id']; ?>" name="status" value="<?php echo ucfirst($data['status']); ?>" disabled>
+                                                    <label class="form-label">Peran</label>
+                                                    <input type="text" class="form-control" value="<?php echo htmlspecialchars($data['peran']); ?>" disabled>
+                                                  </div>
+                                                  <div class="mb-3">
+                                                    <label class="form-label">Jabatan</label>
+                                                    <input type="text" class="form-control" value="<?php echo htmlspecialchars($data['jabatan']); ?>" disabled>
+                                                  </div>
+                                                  <div class="mb-3">
+                                                    <label class="form-label">Bergabung</label>
+                                                    <input type="text" class="form-control" value="<?php echo date('d-m-Y', strtotime($data['bergabung'])); ?>" disabled>
                                                   </div>
                                               </div>
                                               <div class="modal-footer">
@@ -410,54 +433,59 @@
                                         </div>
 
                                         <!-- Edit Modal -->
-                                        <div class="modal fade" id="editModal<?php echo $data['id']; ?>" tabindex="-1" aria-labelledby="editModalLabel<?php echo $data['id']; ?>" aria-hidden="true">
+                                        <div class="modal fade" id="editModal<?php echo $id; ?>" tabindex="-1" aria-labelledby="editModalLabel<?php echo $id; ?>" aria-hidden="true">
                                           <div class="modal-dialog">
                                             <div class="modal-content">
                                               <div class="modal-header">
-                                                <h5 class="modal-title" id="editModalLabel<?php echo $data['id']; ?>">Edit Anggota</h5>
+                                                <h5 class="modal-title" id="editModalLabel<?php echo $id; ?>">Edit Anggota</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                               </div>
                                               <div class="modal-body">
-                                                <form id="editForm<?php echo $data['id']; ?>" action="../php/anggota_edit.php" method="post">
-                                                  <input type="hidden" name="id" value="<?php echo (int) $data['id']; ?>">
+                                                <form id="editForm<?php echo $id; ?>" action="../php/anggota_edit.php" method="post">
+                                                  <input type="hidden" name="id_anggota" value="<?php echo $id; ?>">
                                                   <div class="mb-3">
-                                                    <label for="nama<?php echo $data['id']; ?>" class="form-label">Nama</label>
-                                                    <input type="text" class="form-control" id="nama<?php echo $data['id']; ?>" name="nama" value="<?php echo $data['nama']; ?>" required>
+                                                    <label for="nim<?php echo $id; ?>" class="form-label">NIM</label>
+                                                    <input type="text" class="form-control" id="nim<?php echo $id; ?>" name="nim" value="<?php echo htmlspecialchars($data['nim']); ?>" maxlength="20" required>
                                                   </div>
                                                   <div class="mb-3">
-                                                    <label for="email<?php echo $data['id']; ?>" class="form-label">Email</label>
-                                                    <input type="email" class="form-control" id="email<?php echo $data['id']; ?>" name="email" value="<?php echo $data['email']; ?>" required>
+                                                    <label for="nama<?php echo $id; ?>" class="form-label">Nama</label>
+                                                    <input type="text" class="form-control" id="nama<?php echo $id; ?>" name="nama" value="<?php echo htmlspecialchars($data['nama']); ?>" maxlength="100" required>
                                                   </div>
                                                   <div class="mb-3">
-                                                    <label for="peran<?php echo $data['id']; ?>" class="form-label">Peran</label>
-                                                    <select class="form-select" id="peran<?php echo $data['id']; ?>" name="peran">
+                                                    <label for="email<?php echo $id; ?>" class="form-label">Email</label>
+                                                    <input type="email" class="form-control" id="email<?php echo $id; ?>" name="email" value="<?php echo htmlspecialchars($data['email']); ?>" maxlength="255" required>
+                                                  </div>
+                                                  <div class="mb-3">
+                                                    <label for="peran<?php echo $id; ?>" class="form-label">Peran</label>
+                                                    <select class="form-select" id="peran<?php echo $id; ?>" name="peran">
                                                       <option value="Pengurus" <?php if ($data['peran'] == 'Pengurus') echo 'selected'; ?>>Pengurus</option>
                                                       <option value="Anggota" <?php if ($data['peran'] == 'Anggota') echo 'selected'; ?>>Anggota</option>
                                                     </select>
                                                   </div>
                                                   <div class="mb-3">
-                                                    <label for="status<?php echo $data['id']; ?>" class="form-label">Status</label>
-                                                    <select class="form-select" id="status<?php echo $data['id']; ?>" name="status">
-                                                      <option value="aktif" <?php if ($data['status'] == 'aktif') echo 'selected'; ?>>Aktif</option>
-                                                      <option value="nonaktif" <?php if ($data['status'] == 'nonaktif') echo 'selected'; ?>>Nonaktif</option>
-                                                    </select>
+                                                    <label for="jabatan<?php echo $id; ?>" class="form-label">Jabatan</label>
+                                                    <input type="text" class="form-control" id="jabatan<?php echo $id; ?>" name="jabatan" value="<?php echo htmlspecialchars($data['jabatan']); ?>" maxlength="50" required>
+                                                  </div>
+                                                  <div class="mb-3">
+                                                    <label for="bergabung<?php echo $id; ?>" class="form-label">Tanggal bergabung</label>
+                                                    <input type="date" class="form-control" id="bergabung<?php echo $id; ?>" name="bergabung" value="<?php echo htmlspecialchars($data['bergabung']); ?>" required>
                                                   </div>
                                                 </form>
                                               </div>
                                               <div class="modal-footer">
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                                                <button type="submit" form="editForm<?php echo $data['id']; ?>" name="edit" class="btn btn-primary">Simpan</button>
+                                                <button type="submit" form="editForm<?php echo $id; ?>" name="edit" class="btn btn-primary">Simpan</button>
                                               </div>
                                             </div>
                                           </div>
                                         </div>
 
                                         <!-- Delete Modal -->
-                                        <div class="modal fade" id="deleteModal<?php echo $data['id']; ?>" tabindex="-1" aria-labelledby="deleteModalLabel<?php echo $data['id']; ?>" aria-hidden="true">
+                                        <div class="modal fade" id="deleteModal<?php echo $id; ?>" tabindex="-1" aria-labelledby="deleteModalLabel<?php echo $id; ?>" aria-hidden="true">
                                           <div class="modal-dialog">
                                             <div class="modal-content">
                                               <div class="modal-header">
-                                                <h5 class="modal-title" id="deleteModalLabel<?php echo $data['id']; ?>">Hapus Anggota</h5>
+                                                <h5 class="modal-title" id="deleteModalLabel<?php echo $id; ?>">Hapus Anggota</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                               </div>
                                               <div class="modal-body">
@@ -465,17 +493,19 @@
                                               </div>
                                               <div class="modal-footer">
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                                <a href="../php/anggota_hapus.php?id=<?php echo (int) $data['id']; ?>" class="btn btn-danger">Hapus</a>
+                                                <a href="../php/anggota_hapus.php?id=<?php echo $id; ?>" class="btn btn-danger">Hapus</a>
                                               </div>
                                             </div>
                                           </div>
                                         </div>
-                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php
                             }
                             ?>
+                            <?php if ($totalAnggota === 0): ?>
+                                <tr class="tabel-kosong"><td colspan="8">Belum ada anggota yang cocok</td></tr>
+                            <?php endif; ?>
                             </tbody>
 
                         </table>
@@ -553,27 +583,31 @@
           <div class="modal-body">
             <form id="tambahForm" action="../php/anggota_tambah.php" method="post">
               <div class="mb-3">
+                <label for="nim" class="form-label">NIM</label>
+                <input type="text" class="form-control" id="nim" name="nim" maxlength="20" required>
+              </div>
+              <div class="mb-3">
                 <label for="nama" class="form-label">Nama</label>
-                <input type="text" class="form-control" id="nama" name="nama" required>
+                <input type="text" class="form-control" id="nama" name="nama" maxlength="100" required>
               </div>
               <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
-                <input type="email" class="form-control" id="email" name="email" required>
+                <input type="email" class="form-control" id="email" name="email" maxlength="255" required>
               </div>
               <div class="mb-3">
                 <label for="peran" class="form-label">Peran</label>
                 <select class="form-select" id="peran" name="peran">
-                  <option value="Pengurus">Pengurus</option>
                   <option value="Anggota">Anggota</option>
+                  <option value="Pengurus">Pengurus</option>
                 </select>
               </div>
               <div class="mb-3">
-                <label for="status" class="form-label">Status</label>
-                <select class="form-select" id="status" name="status">
-                  <option value="aktif">Aktif</option>
-                  <option value="menunggu">Menunggu</option>
-                  <option value="nonaktif">Nonaktif</option>
-                </select>
+                <label for="jabatan" class="form-label">Jabatan</label>
+                <input type="text" class="form-control" id="jabatan" name="jabatan" maxlength="50" placeholder="Contoh: Ketua, Anggota" required>
+              </div>
+              <div class="mb-3">
+                <label for="bergabung" class="form-label">Tanggal bergabung</label>
+                <input type="date" class="form-control" id="bergabung" name="bergabung" value="<?php echo date('Y-m-d'); ?>" required>
               </div>
             </form>
           </div>
