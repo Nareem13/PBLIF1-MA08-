@@ -15,18 +15,18 @@
 </head>
 <body class="admin-body">
   <aside class="admin-sidebar" aria-label="Menu admin">
-    <a class="sidebar-brand" href="admin-dashboard.html">
+    <a class="sidebar-brand" href="admin-dashboard.php">
       <img src="../assets/img/logo.png" alt="" width="44" height="31">
       <span>Agenda Kegiatan</span>
     </a>
     <nav aria-label="Navigasi admin">
       <ul class="sidebar-menu">
-        <li><a class="sidebar-link" href="admin-dashboard.html"><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>
-        <li><a class="sidebar-link active" href="admin-kegiatan.html" aria-current="page"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan</a></li>
-        <li><a class="sidebar-link" href="admin-kategori.html"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
+        <li><a class="sidebar-link" href="admin-dashboard.php"><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>
+        <li><a class="sidebar-link active" href="admin-kegiatan.php" aria-current="page"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan</a></li>
+        <li><a class="sidebar-link" href="admin-kategori.php"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
         <li><a class="sidebar-link" href="admin-anggota.php"><i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus</a></li>
-        <li><a class="sidebar-link" href="admin-rekap.html"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
-        <li><a class="sidebar-link" href="admin-rekap-kehadiran.html"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
+        <li><a class="sidebar-link" href="admin-rekap.php"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
+        <li><a class="sidebar-link" href="admin-rekap-kehadiran.php"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
       </ul>
     </nav>
     <ul class="sidebar-menu sidebar-logout">
@@ -35,7 +35,7 @@
   </aside>
   <div class="admin-main">
     <header class="admin-topbar">
-      <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="admin-kegiatan.html">Kegiatan</a></li><li class="breadcrumb-item"><a href="#" id="crumbKegiatan">Kegiatan</a></li><li class="breadcrumb-item active" aria-current="page" id="crumbAktif">Peserta &amp; Kehadiran</li></ol></nav>
+      <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="admin-kegiatan.php">Kegiatan</a></li><li class="breadcrumb-item"><a href="#" id="crumbKegiatan">Kegiatan</a></li><li class="breadcrumb-item active" aria-current="page" id="crumbAktif">Peserta &amp; Kehadiran</li></ol></nav>
       <div class="topbar-right">
         <button type="button" class="btn-icon" aria-label="Notifikasi"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
         <div class="dropdown">
@@ -55,7 +55,7 @@
       <div id="tidakDitemukan" hidden>
         <h1 class="page-title">Kegiatan tidak ditemukan</h1>
         <p class="page-subtitle mb-3">Kegiatan yang Anda cari tidak ada atau sudah dihapus.</p>
-        <a href="admin-kegiatan.html" class="btn btn-primary">Kembali ke daftar kegiatan</a>
+        <a href="admin-kegiatan.php" class="btn btn-primary">Kembali ke daftar kegiatan</a>
       </div>
       <div id="kontenKehadiran">
         <div class="admin-page-header admin-page-header-detail">
@@ -64,7 +64,7 @@
             <p class="page-subtitle" id="infoKegiatan"></p>
           </div>
           <div class="admin-actions">
-            <a href="admin-kegiatan-detail.html" class="btn btn-light border" id="tombolKembali">Kembali ke Detail</a>
+            <a href="admin-kegiatan-detail.php" class="btn btn-light border" id="tombolKembali">Kembali ke Detail</a>
             <button type="button" class="btn btn-outline-primary" id="btnSemuaHadir">Tandai Semua Hadir</button>
             <button type="button" class="btn btn-primary" id="tombolTambahPeserta">+ Tambah Peserta</button>
           </div>

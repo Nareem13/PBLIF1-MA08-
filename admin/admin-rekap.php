@@ -17,19 +17,19 @@
 
   <!-- ================= SIDEBAR ================= -->
   <aside class="admin-sidebar" aria-label="Menu admin">
-    <a class="sidebar-brand" href="admin-dashboard.html">
+    <a class="sidebar-brand" href="admin-dashboard.php">
       <img src="../assets/img/logo.png" alt="" width="44" height="31">
       <span>Agenda Kegiatan</span>
     </a>
 
     <nav aria-label="Navigasi admin">
       <ul class="sidebar-menu">
-        <li><a class="sidebar-link" href="admin-dashboard.html"><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>
-        <li><a class="sidebar-link" href="admin-kegiatan.html"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan</a></li>
-        <li><a class="sidebar-link" href="admin-kategori.html"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
-        <li><a class="sidebar-link" href="admin-anggota.html"><i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus</a></li>
-        <li><a class="sidebar-link active" href="admin-rekap.html" aria-current="page"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
-        <li><a class="sidebar-link" href="admin-rekap-kehadiran.html"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
+        <li><a class="sidebar-link" href="admin-dashboard.php"><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>
+        <li><a class="sidebar-link" href="admin-kegiatan.php"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan</a></li>
+        <li><a class="sidebar-link" href="admin-kategori.php"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
+        <li><a class="sidebar-link" href="admin-anggota.php"><i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus</a></li>
+        <li><a class="sidebar-link active" href="admin-rekap.php" aria-current="page"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
+        <li><a class="sidebar-link" href="admin-rekap-kehadiran.php"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
       </ul>
     </nav>
 
@@ -44,7 +44,7 @@
     <header class="admin-topbar">
       <nav aria-label="Breadcrumb">
         <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="admin-dashboard.html">Beranda</a></li>
+          <li class="breadcrumb-item"><a href="admin-dashboard.php">Beranda</a></li>
           <li class="breadcrumb-item active" aria-current="page" id="crumbAktif">Rekap</li>
         </ol>
       </nav>
@@ -73,7 +73,7 @@
           <p class="page-subtitle">Ringkasan jumlah kegiatan dan peserta per periode.</p>
         </div>
         <div class="admin-actions">
-          <a href="admin-rekap-kehadiran.html" class="btn btn-outline-primary">Rekap Kehadiran</a>
+          <a href="admin-rekap-kehadiran.php" class="btn btn-outline-primary">Rekap Kehadiran</a>
           <span class="tombol-nonaktif-wrap" id="wrapPdf"><button type="button" class="btn btn-light border" id="btnPdf">Ekspor PDF</button></span>
           <span class="tombol-nonaktif-wrap" id="wrapExcel"><button type="button" class="btn btn-primary" id="btnExcel">Ekspor Excel</button></span>
         </div>

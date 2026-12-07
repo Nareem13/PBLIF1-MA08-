@@ -17,19 +17,19 @@
 
   <!-- ================= SIDEBAR ================= -->
   <aside class="admin-sidebar" aria-label="Menu admin">
-    <a class="sidebar-brand" href="admin-dashboard.html">
+    <a class="sidebar-brand" href="admin-dashboard.php">
       <img src="../assets/img/logo.png" alt="" width="44" height="31">
       <span>Agenda Kegiatan</span>
     </a>
 
     <nav aria-label="Navigasi admin">
       <ul class="sidebar-menu">
-        <li><a class="sidebar-link" href="admin-dashboard.html"><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>
-        <li><a class="sidebar-link active" href="admin-kegiatan.html" aria-current="page"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan</a></li>
-        <li><a class="sidebar-link" href="admin-kategori.html"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
-        <li><a class="sidebar-link" href="admin-anggota.html"><i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus</a></li>
-        <li><a class="sidebar-link" href="admin-rekap.html"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
-        <li><a class="sidebar-link" href="admin-rekap-kehadiran.html"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
+        <li><a class="sidebar-link" href="admin-dashboard.php"><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>
+        <li><a class="sidebar-link active" href="admin-kegiatan.php" aria-current="page"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan</a></li>
+        <li><a class="sidebar-link" href="admin-kategori.php"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
+        <li><a class="sidebar-link" href="admin-anggota.php"><i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus</a></li>
+        <li><a class="sidebar-link" href="admin-rekap.php"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
+        <li><a class="sidebar-link" href="admin-rekap-kehadiran.php"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
       </ul>
     </nav>
 
@@ -44,7 +44,7 @@
     <header class="admin-topbar">
       <nav aria-label="Breadcrumb">
         <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="admin-dashboard.html">Beranda</a></li>
+          <li class="breadcrumb-item"><a href="admin-dashboard.php">Beranda</a></li>
           <li class="breadcrumb-item active" aria-current="page">Kegiatan</li>
         </ol>
       </nav>
@@ -74,7 +74,7 @@
           <p class="page-subtitle">Kelola seluruh agenda kegiatan organisasi.</p>
         </div>
         <div class="admin-actions">
-          <a href="admin-kegiatan-form.html" class="btn btn-primary">+ Tambah Kegiatan</a>
+          <a href="admin-kegiatan-form.php" class="btn btn-primary">+ Tambah Kegiatan</a>
         </div>
       </div>
 
@@ -156,8 +156,8 @@
                 <td><span class="badge rounded-pill status-badge bg-primary-subtle text-primary-emphasis">Berlangsung</span></td>
                 <td>
                   <div class="aksi">
-                    <a class="btn-icon" href="admin-kegiatan-detail.html?id=1" aria-label="Lihat detail Rapat Koordinasi Bulanan"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
-                    <a class="btn-icon" href="admin-kegiatan-form.html?id=1" aria-label="Ubah Rapat Koordinasi Bulanan"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="admin-kegiatan-detail.php?id=1" aria-label="Lihat detail Rapat Koordinasi Bulanan"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="admin-kegiatan-form.php?id=1" aria-label="Ubah Rapat Koordinasi Bulanan"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
                     <button type="button" class="btn-icon" data-hapus data-jenis="kegiatan" data-nama="Rapat Koordinasi Bulanan" aria-label="Hapus Rapat Koordinasi Bulanan"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                   </div>
                 </td>
@@ -172,8 +172,8 @@
                 <td><span class="badge rounded-pill status-badge bg-info-subtle text-info-emphasis">Direncanakan</span></td>
                 <td>
                   <div class="aksi">
-                    <a class="btn-icon" href="admin-kegiatan-detail.html?id=2" aria-label="Lihat detail Pelatihan Dasar Organisasi"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
-                    <a class="btn-icon" href="admin-kegiatan-form.html?id=2" aria-label="Ubah Pelatihan Dasar Organisasi"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="admin-kegiatan-detail.php?id=2" aria-label="Lihat detail Pelatihan Dasar Organisasi"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="admin-kegiatan-form.php?id=2" aria-label="Ubah Pelatihan Dasar Organisasi"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
                     <button type="button" class="btn-icon" data-hapus data-jenis="kegiatan" data-nama="Pelatihan Dasar Organisasi" aria-label="Hapus Pelatihan Dasar Organisasi"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                   </div>
                 </td>
@@ -188,8 +188,8 @@
                 <td><span class="badge rounded-pill status-badge bg-danger-subtle text-danger-emphasis">Batal</span></td>
                 <td>
                   <div class="aksi">
-                    <a class="btn-icon" href="admin-kegiatan-detail.html?id=4" aria-label="Lihat detail Kerja Bakti Lingkungan"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
-                    <a class="btn-icon" href="admin-kegiatan-form.html?id=4" aria-label="Ubah Kerja Bakti Lingkungan"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="admin-kegiatan-detail.php?id=4" aria-label="Lihat detail Kerja Bakti Lingkungan"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="admin-kegiatan-form.php?id=4" aria-label="Ubah Kerja Bakti Lingkungan"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
                     <button type="button" class="btn-icon" data-hapus data-jenis="kegiatan" data-nama="Kerja Bakti Lingkungan" aria-label="Hapus Kerja Bakti Lingkungan"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                   </div>
                 </td>
@@ -204,8 +204,8 @@
                 <td><span class="badge rounded-pill status-badge bg-success-subtle text-success-emphasis">Selesai</span></td>
                 <td>
                   <div class="aksi">
-                    <a class="btn-icon" href="admin-kegiatan-detail.html?id=6" aria-label="Lihat detail Seminar Kepemimpinan"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
-                    <a class="btn-icon" href="admin-kegiatan-form.html?id=6" aria-label="Ubah Seminar Kepemimpinan"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="admin-kegiatan-detail.php?id=6" aria-label="Lihat detail Seminar Kepemimpinan"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+                    <a class="btn-icon" href="admin-kegiatan-form.php?id=6" aria-label="Ubah Seminar Kepemimpinan"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></a>
                     <button type="button" class="btn-icon" data-hapus data-jenis="kegiatan" data-nama="Seminar Kepemimpinan" aria-label="Hapus Seminar Kepemimpinan"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                   </div>
                 </td>

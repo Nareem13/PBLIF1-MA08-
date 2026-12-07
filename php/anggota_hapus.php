@@ -1,11 +1,11 @@
 <?php
 include 'koneksi.php';
 
-$id = $_GET['id'];
+$id_anggota = $_GET['id_anggota'];
 
-$stmt = mysqli_prepare($koneksi, 'DELETE FROM anggota WHERE id = ?');
-mysqli_stmt_bind_param($stmt, 'i', $id);
+$stmt = mysqli_prepare($koneksi, 'DELETE FROM anggota WHERE id_anggota = ?');
+mysqli_stmt_bind_param($stmt, 'i', $id_anggota);
 mysqli_stmt_execute($stmt);
 
-header('Location: ../anggota/anggota.php');
+header('Location: ../admin/admin-anggota.php');
 exit;

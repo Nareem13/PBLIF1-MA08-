@@ -32,7 +32,7 @@
     <!-- ================= SIDEBAR ================= -->
     <aside class="admin-sidebar" aria-label="Menu admin">
 
-        <a class="sidebar-brand" href="admin-dashboard.html">
+        <a class="sidebar-brand" href="admin-dashboard.php">
             <img src="../assets/img/logo.png" alt="" width="44" height="31">
             <span>Agenda Kegiatan</span>
         </a>
@@ -40,17 +40,17 @@
         <nav aria-label="Navigasi admin">
             <ul class="sidebar-menu">
                 <li>
-                    <a class="sidebar-link" href="admin-dashboard.html">
+                    <a class="sidebar-link" href="admin-dashboard.php">
                         <i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard
                     </a>
                 </li>
                 <li>
-                    <a class="sidebar-link" href="admin-kegiatan.html">
+                    <a class="sidebar-link" href="admin-kegiatan.php">
                         <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan
                     </a>
                 </li>
                 <li>
-                    <a class="sidebar-link" href="admin-kategori.html">
+                    <a class="sidebar-link" href="admin-kategori.php">
                         <i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori
                     </a>
                 </li>
@@ -60,11 +60,11 @@
                     </a>
                 </li>
                 <li>
-                    <a class="sidebar-link" href="admin-rekap.html">
+                    <a class="sidebar-link" href="admin-rekap.php">
                         <i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap
                     </a>
                 </li>
-        <li><a class="sidebar-link" href="admin-rekap-kehadiran.html"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
+        <li><a class="sidebar-link" href="admin-rekap-kehadiran.php"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
             </ul>
         </nav>
 
@@ -86,7 +86,7 @@
             <nav aria-label="Breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item">
-                        <a href="admin-dashboard.html">Beranda</a>
+                        <a href="admin-dashboard.php">Beranda</a>
                     </li>
                     <li class="breadcrumb-item active" aria-current="page" id="crumbAktif">
                         Anggota &amp; Pengurus
@@ -319,12 +319,12 @@
 
                             <colgroup>
                                 <col style="width: 11%">
-                                <col style="width: 18%">
-                                <col style="width: 18%">
+                                <col style="width: 15%">
+                                <col style="width: 15%">
+                                <col style="width: 8%">
+                                <col style="width: 8%">
                                 <col style="width: 9%">
-                                <col style="width: 9%">
-                                <col style="width: 11%">
-                                <col style="width: 10%">
+                                <col style="width: 17%">
                                 <col style="width: 14%">
                             </colgroup>
 
@@ -371,7 +371,7 @@
                                     <td class="td-peran"><?php echo htmlspecialchars($data['peran']); ?></td>
                                     <td><?php echo htmlspecialchars($data['jabatan']); ?></td>
                                     <td class="td-tanggal"><?php echo date('d-m-Y', strtotime($data['bergabung'])); ?></td>
-                                    <td>
+                                    <td class="td-status">
                                         <span class="badge rounded-pill status-badge <?php echo $gayaStatus; ?>">
                                             <?php echo htmlspecialchars($teksStatus, ENT_QUOTES, 'UTF-8'); ?>
                                         </span>
@@ -424,6 +424,10 @@
                                                     <label class="form-label">Bergabung</label>
                                                     <input type="text" class="form-control" value="<?php echo date('d-m-Y', strtotime($data['bergabung'])); ?>" disabled>
                                                   </div>
+                                                  <div class="mb-3">
+                                                    <label class="form-label">Status</label>
+                                                    <input type="text" class="form-control" value="<?php echo htmlspecialchars($teksStatus, ENT_QUOTES, 'UTF-8'); ?>" disabled>
+                                                  </div>
                                               </div>
                                               <div class="modal-footer">
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
@@ -470,6 +474,14 @@
                                                     <label for="bergabung<?php echo $id; ?>" class="form-label">Tanggal bergabung</label>
                                                     <input type="date" class="form-control" id="bergabung<?php echo $id; ?>" name="bergabung" value="<?php echo htmlspecialchars($data['bergabung']); ?>" required>
                                                   </div>
+                                                  <div class="mb-3">
+                                                    <label for="status<?php echo $id; ?>" class="form-label">Status</label>
+                                                    <select class="form-select" id="status<?php echo $id; ?>" name="status" required>
+                                                      <option value="" disabled<?php echo !in_array($statusAnggota, ['aktif', 'nonaktif'], true) ? ' selected' : ''; ?>>Pilih status</option>
+                                                      <option value="aktif"<?php echo $statusAnggota === 'aktif' ? ' selected' : ''; ?>>Aktif</option>
+                                                      <option value="nonaktif"<?php echo $statusAnggota === 'nonaktif' ? ' selected' : ''; ?>>Nonaktif</option>
+                                                    </select>
+                                                  </div>
                                                 </form>
                                               </div>
                                               <div class="modal-footer">
@@ -493,7 +505,7 @@
                                               </div>
                                               <div class="modal-footer">
                                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                                <a href="../php/anggota_hapus.php?id=<?php echo $id; ?>" class="btn btn-danger">Hapus</a>
+                                                <a href="../php/anggota_hapus.php?id_anggota=<?php echo $id; ?>" class="btn btn-danger">Hapus</a>
                                               </div>
                                             </div>
                                           </div>
@@ -573,6 +585,7 @@
 
     </div>
 
+    <!-- Modal Tambah Anggota -->
     <div class="modal fade" id="tambahModal" tabindex="-1" aria-labelledby="tambahModalLabel" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -608,6 +621,14 @@
               <div class="mb-3">
                 <label for="bergabung" class="form-label">Tanggal bergabung</label>
                 <input type="date" class="form-control" id="bergabung" name="bergabung" value="<?php echo date('Y-m-d'); ?>" required>
+              </div>
+              <div class="mb-3">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" name="status" required>
+                  <option value="aktif" selected>Aktif</option>
+                  <option value="menunggu">Menunggu persetujuan</option>
+                  <option value="nonaktif">Nonaktif</option>
+                </select>
               </div>
             </form>
           </div>

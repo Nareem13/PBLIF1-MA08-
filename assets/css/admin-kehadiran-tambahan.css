@@ -1,9 +1,0 @@
-/* Tambahan untuk Peserta & Kehadiran dan Rekap Kehadiran (dimuat setelah admin.css) */
-.filter-kehadiran { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; }
-.filter-rkh { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto auto; }
-.row-cols-5 > * { flex: 0 0 auto; width: 20%; }
-.table-rekap tbody th.td-nama { font-size: .875rem; font-weight: 600; }
-.table-rekap thead th:not(:first-child), .table-rekap tbody td, .table-rekap tfoot td { text-align: center; }
-.table-rekap { min-width: 760px; }
-.nav-tabs .nav-link { font-size: .875rem; color: #343a40; }
-.nav-tabs .nav-link.active { color: #0a58ca; font-weight: 500; }

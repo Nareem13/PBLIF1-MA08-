@@ -20,13 +20,13 @@
 
       <!-- Kiri: brand + menu -->
       <div class="d-flex align-items-center">
-        <a class="app-brand" href="dashboard-anggota.html">
+        <a class="app-brand" href="dashboard-anggota.php">
           <img src="../assets/img/logo.png" alt="" width="44" height="31">
           <span>Agenda Kegiatan</span>
         </a>
 
         <ul class="nav app-nav">
-          <li class="nav-item"><a class="nav-link active" href="dashboard-anggota.html" aria-current="page">Beranda</a></li>
+          <li class="nav-item"><a class="nav-link active" href="dashboard-anggota.php" aria-current="page">Beranda</a></li>
           <li class="nav-item"><a class="nav-link" href="#">Kegiatan</a></li>
           <li class="nav-item"><a class="nav-link" href="#">Profil</a></li>
         </ul>

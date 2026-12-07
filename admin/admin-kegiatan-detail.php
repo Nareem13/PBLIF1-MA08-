@@ -17,19 +17,19 @@
 
   <!-- ================= SIDEBAR ================= -->
   <aside class="admin-sidebar" aria-label="Menu admin">
-    <a class="sidebar-brand" href="admin-dashboard.html">
+    <a class="sidebar-brand" href="admin-dashboard.php">
       <img src="../assets/img/logo.png" alt="" width="44" height="31">
       <span>Agenda Kegiatan</span>
     </a>
 
     <nav aria-label="Navigasi admin">
       <ul class="sidebar-menu">
-        <li><a class="sidebar-link" href="admin-dashboard.html"><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>
-        <li><a class="sidebar-link active" href="admin-kegiatan.html" aria-current="page"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan</a></li>
-        <li><a class="sidebar-link" href="admin-kategori.html"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
-        <li><a class="sidebar-link" href="admin-anggota.html"><i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus</a></li>
-        <li><a class="sidebar-link" href="admin-rekap.html"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
-        <li><a class="sidebar-link" href="admin-rekap-kehadiran.html"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
+        <li><a class="sidebar-link" href="admin-dashboard.php"><i class="fa-solid fa-gauge" aria-hidden="true"></i>Dashboard</a></li>
+        <li><a class="sidebar-link active" href="admin-kegiatan.php" aria-current="page"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i>Kegiatan</a></li>
+        <li><a class="sidebar-link" href="admin-kategori.php"><i class="fa-solid fa-tags" aria-hidden="true"></i>Kategori</a></li>
+        <li><a class="sidebar-link" href="admin-anggota.php"><i class="fa-solid fa-users" aria-hidden="true"></i>Anggota &amp; Pengurus</a></li>
+        <li><a class="sidebar-link" href="admin-rekap.php"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Rekap</a></li>
+        <li><a class="sidebar-link" href="admin-rekap-kehadiran.php"><i class="fa-solid fa-clipboard-user" aria-hidden="true"></i>Rekap Kehadiran</a></li>
       </ul>
     </nav>
 
@@ -44,7 +44,7 @@
     <header class="admin-topbar">
       <nav aria-label="Breadcrumb">
         <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="admin-kegiatan.html">Kegiatan</a></li>
+          <li class="breadcrumb-item"><a href="admin-kegiatan.php">Kegiatan</a></li>
           <li class="breadcrumb-item active" aria-current="page" id="crumbAktif">Rapat Koordinasi Bulanan</li>
         </ol>
       </nav>
@@ -71,7 +71,7 @@
       <div id="tidakDitemukan" hidden>
         <h1 class="page-title">Kegiatan tidak ditemukan</h1>
         <p class="page-subtitle mb-3">Kegiatan yang Anda cari tidak ada atau sudah dihapus.</p>
-        <a href="admin-kegiatan.html" class="btn btn-primary">Kembali ke daftar kegiatan</a>
+        <a href="admin-kegiatan.php" class="btn btn-primary">Kembali ke daftar kegiatan</a>
       </div>
 
       <div id="kontenDetail">
@@ -85,10 +85,10 @@
           <p class="page-subtitle">Detail kegiatan dan daftar peserta.</p>
         </div>
         <div class="admin-actions">
-          <a href="admin-kehadiran.html?id=1" class="btn btn-primary" id="tombolKehadiran">Kelola Kehadiran</a>
-          <a href="admin-kegiatan-form.html?id=1" class="btn btn-outline-primary" id="tombolUbah">Ubah</a>
+          <a href="admin-kehadiran.php?id=1" class="btn btn-primary" id="tombolKehadiran">Kelola Kehadiran</a>
+          <a href="admin-kegiatan-form.php?id=1" class="btn btn-outline-primary" id="tombolUbah">Ubah</a>
           <button type="button" class="btn btn-light border" id="tombolHapus" data-hapus data-jenis="kegiatan"
-                  data-nama="Rapat Koordinasi Bulanan" data-alihan="admin-kegiatan.html?pesan=kegiatan-dihapus">Hapus</button>
+                  data-nama="Rapat Koordinasi Bulanan" data-alihan="admin-kegiatan.php?pesan=kegiatan-dihapus">Hapus</button>
         </div>
       </div>
 
