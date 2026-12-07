@@ -1,9 +1,74 @@
+<?php
+include '../php/koneksi.php';
+
+$idKegiatan = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$kegiatan = null;
+if ($idKegiatan !== false && $idKegiatan !== null && $idKegiatan > 0) {
+    $stmtKegiatan = mysqli_prepare(
+        $koneksi,
+        'SELECT k.id_kegiatan, k.nama, k.id_kategori, k.id_pic, k.tanggal, k.jam, k.lokasi, k.status, k.deskripsi,
+                kk.nama_kategori, a.nama AS nama_pic
+         FROM kegiatan k
+         LEFT JOIN kategori_kegiatan kk ON kk.id_kategori = k.id_kategori
+         LEFT JOIN anggota a ON a.id_anggota = k.id_pic
+         WHERE k.id_kegiatan = ?
+         LIMIT 1'
+    );
+    if (!$stmtKegiatan) {
+        die('Gagal menyiapkan detail kegiatan: ' . htmlspecialchars(mysqli_error($koneksi), ENT_QUOTES, 'UTF-8'));
+    }
+
+    mysqli_stmt_bind_param($stmtKegiatan, 'i', $idKegiatan);
+    if (!mysqli_stmt_execute($stmtKegiatan)) {
+        die('Gagal mengambil detail kegiatan: ' . htmlspecialchars(mysqli_stmt_error($stmtKegiatan), ENT_QUOTES, 'UTF-8'));
+    }
+
+    $hasilKegiatan = mysqli_stmt_get_result($stmtKegiatan);
+    if (!$hasilKegiatan) {
+        die('Gagal membaca detail kegiatan: ' . htmlspecialchars(mysqli_stmt_error($stmtKegiatan), ENT_QUOTES, 'UTF-8'));
+    }
+    $kegiatan = mysqli_fetch_assoc($hasilKegiatan);
+    mysqli_stmt_close($stmtKegiatan);
+}
+
+$namaKegiatan = $kegiatan ? (string) $kegiatan['nama'] : '';
+$namaKategori = $kegiatan ? (string) ($kegiatan['nama_kategori'] ?? '-') : '';
+$namaPic = $kegiatan ? (string) ($kegiatan['nama_pic'] ?? '-') : '';
+$tanggal = $kegiatan ? (string) $kegiatan['tanggal'] : '';
+$tanggalTimestamp = $tanggal !== '' ? strtotime($tanggal) : false;
+$namaBulan = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+$tanggalLabel = $tanggalTimestamp
+    ? date('d', $tanggalTimestamp) . ' ' . $namaBulan[(int) date('n', $tanggalTimestamp)] . ' ' . date('Y', $tanggalTimestamp)
+    : $tanggal;
+$tanggalRingkas = $tanggalTimestamp
+    ? date('d', $tanggalTimestamp) . ' ' . $namaBulan[(int) date('n', $tanggalTimestamp)]
+    : '-';
+$jam = $kegiatan ? (string) $kegiatan['jam'] : '';
+$jamTimestamp = $jam !== '' ? strtotime($jam) : false;
+$jamLabel = $jamTimestamp ? date('H.i', $jamTimestamp) . ' WIB' : $jam;
+$statusKegiatan = $kegiatan ? strtolower(trim((string) $kegiatan['status'])) : '';
+$labelStatus = [
+    'direncanakan' => 'Direncanakan',
+    'berlangsung' => 'Berlangsung',
+    'selesai' => 'Selesai',
+    'batal' => 'Batal',
+];
+$kelasStatus = [
+    'direncanakan' => 'bg-info-subtle text-info-emphasis',
+    'berlangsung' => 'bg-primary-subtle text-primary-emphasis',
+    'selesai' => 'bg-success-subtle text-success-emphasis',
+    'batal' => 'bg-danger-subtle text-danger-emphasis',
+];
+$statusLabel = $labelStatus[$statusKegiatan] ?? ucfirst($statusKegiatan);
+$statusClass = $kelasStatus[$statusKegiatan] ?? 'bg-secondary-subtle text-secondary-emphasis';
+$deskripsi = $kegiatan ? (string) $kegiatan['deskripsi'] : '';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Detail Kegiatan | Aplikasi Agenda Kegiatan Organisasi Mahasiswa</title>
+  <title><?php echo $kegiatan ? htmlspecialchars($namaKegiatan, ENT_QUOTES, 'UTF-8') . ' | ' : ''; ?>Detail Kegiatan | Aplikasi Agenda Kegiatan Organisasi Mahasiswa</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +110,7 @@
       <nav aria-label="Breadcrumb">
         <ol class="breadcrumb">
           <li class="breadcrumb-item"><a href="admin-kegiatan.php">Kegiatan</a></li>
-          <li class="breadcrumb-item active" aria-current="page" id="crumbAktif">Rapat Koordinasi Bulanan</li>
+          <li class="breadcrumb-item active" aria-current="page" id="crumbAktif"><?php echo htmlspecialchars($namaKegiatan !== '' ? $namaKegiatan : 'Detail Kegiatan', ENT_QUOTES, 'UTF-8'); ?></li>
         </ol>
       </nav>
 
@@ -67,28 +132,28 @@
 
     <main class="admin-content">
 
-      <!-- Kegiatan tidak ditemukan (id tidak valid) -->
-      <div id="tidakDitemukan" hidden>
+      <?php if (!$kegiatan) : ?>
+      <div class="alert alert-warning" role="alert">
         <h1 class="page-title">Kegiatan tidak ditemukan</h1>
         <p class="page-subtitle mb-3">Kegiatan yang Anda cari tidak ada atau sudah dihapus.</p>
         <a href="admin-kegiatan.php" class="btn btn-primary">Kembali ke daftar kegiatan</a>
       </div>
-
+      <?php else : ?>
       <div id="kontenDetail">
       <!-- Page header -->
       <div class="admin-page-header admin-page-header-detail">
         <div>
           <div class="judul-baris">
-            <h1 class="page-title" id="judulKegiatan">Rapat Koordinasi Bulanan</h1>
-            <span class="badge rounded-pill status-badge bg-primary-subtle text-primary-emphasis" id="badgeStatus">Berlangsung</span>
+            <h1 class="page-title" id="judulKegiatan"><?php echo htmlspecialchars($namaKegiatan, ENT_QUOTES, 'UTF-8'); ?></h1>
+            <span class="badge rounded-pill status-badge <?php echo $statusClass; ?>" id="badgeStatus"><?php echo htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8'); ?></span>
           </div>
           <p class="page-subtitle">Detail kegiatan dan daftar peserta.</p>
         </div>
         <div class="admin-actions">
-          <a href="admin-kehadiran.php?id=1" class="btn btn-primary" id="tombolKehadiran">Kelola Kehadiran</a>
-          <a href="admin-kegiatan-form.php?id=1" class="btn btn-outline-primary" id="tombolUbah">Ubah</a>
+          <a href="admin-kehadiran.php?id=<?php echo (int) $idKegiatan; ?>" class="btn btn-primary" id="tombolKehadiran">Kelola Kehadiran</a>
+          <a href="admin-kegiatan-form.php?id=<?php echo (int) $idKegiatan; ?>" class="btn btn-outline-primary" id="tombolUbah">Ubah</a>
           <button type="button" class="btn btn-light border" id="tombolHapus" data-hapus data-jenis="kegiatan"
-                  data-nama="Rapat Koordinasi Bulanan" data-alihan="admin-kegiatan.php?pesan=kegiatan-dihapus">Hapus</button>
+                  data-nama="<?php echo htmlspecialchars($namaKegiatan, ENT_QUOTES, 'UTF-8'); ?>" data-alihan="admin-kegiatan.php?pesan=kegiatan-dihapus">Hapus</button>
         </div>
       </div>
 
@@ -99,13 +164,13 @@
             <h2 class="app-card-title" id="judulInfo">Informasi Kegiatan</h2>
           </div>
           <dl class="info-list">
-            <div class="info-row"><dt>Kategori</dt><dd id="infoKategori">Rapat</dd></div>
-            <div class="info-row"><dt>Tanggal</dt><dd id="infoTanggal">Minggu, 18 Oktober 2026</dd></div>
-            <div class="info-row"><dt>Jam</dt><dd id="infoJam">19.00 &ndash; 21.00 WIB</dd></div>
-            <div class="info-row"><dt>Lokasi</dt><dd id="infoLokasi">Sekretariat</dd></div>
-            <div class="info-row"><dt>PIC</dt><dd id="infoPic">Budi Santoso</dd></div>
-            <div class="info-row"><dt>Status</dt><dd><span class="badge rounded-pill status-badge bg-primary-subtle text-primary-emphasis" id="infoStatus">Berlangsung</span></dd></div>
-            <div class="info-row info-row-top"><dt>Deskripsi</dt><dd id="infoDeskripsi">Pembahasan program kerja bulan Oktober, evaluasi kegiatan bulan lalu, dan persiapan kegiatan akhir tahun.</dd></div>
+            <div class="info-row"><dt>Kategori</dt><dd id="infoKategori"><?php echo htmlspecialchars($namaKategori, ENT_QUOTES, 'UTF-8'); ?></dd></div>
+            <div class="info-row"><dt>Tanggal</dt><dd id="infoTanggal"><?php echo htmlspecialchars($tanggalLabel, ENT_QUOTES, 'UTF-8'); ?></dd></div>
+            <div class="info-row"><dt>Jam</dt><dd id="infoJam"><?php echo htmlspecialchars($jamLabel, ENT_QUOTES, 'UTF-8'); ?></dd></div>
+            <div class="info-row"><dt>Lokasi</dt><dd id="infoLokasi"><?php echo htmlspecialchars((string) $kegiatan['lokasi'], ENT_QUOTES, 'UTF-8'); ?></dd></div>
+            <div class="info-row"><dt>PIC</dt><dd id="infoPic"><?php echo htmlspecialchars($namaPic, ENT_QUOTES, 'UTF-8'); ?></dd></div>
+            <div class="info-row"><dt>Status</dt><dd><span class="badge rounded-pill status-badge <?php echo $statusClass; ?>" id="infoStatus"><?php echo htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8'); ?></span></dd></div>
+            <div class="info-row info-row-top"><dt>Deskripsi</dt><dd id="infoDeskripsi"><?php echo nl2br(htmlspecialchars($deskripsi, ENT_QUOTES, 'UTF-8')); ?></dd></div>
           </dl>
         </section>
 
@@ -114,15 +179,15 @@
           <div class="card stat-card">
             <div class="card-body">
               <div class="stat-label">Jumlah Peserta</div>
-              <div class="stat-value" id="statPeserta">24</div>
+              <div class="stat-value" id="statPeserta">0</div>
               <div class="stat-caption">Terdaftar</div>
             </div>
           </div>
           <div class="card stat-card">
             <div class="card-body">
               <div class="stat-label">Tanggal</div>
-              <div class="stat-value" id="statTanggal">18 Okt</div>
-              <div class="stat-caption" id="statJam">Minggu, 19.00 WIB</div>
+              <div class="stat-value" id="statTanggal"><?php echo htmlspecialchars($tanggalRingkas, ENT_QUOTES, 'UTF-8'); ?></div>
+              <div class="stat-caption" id="statJam"><?php echo htmlspecialchars($jamLabel, ENT_QUOTES, 'UTF-8'); ?></div>
             </div>
           </div>
         </div>
@@ -131,7 +196,7 @@
       <!-- Peserta -->
       <section class="card admin-section" aria-labelledby="judulPeserta">
         <div class="app-card-header app-card-header-lg">
-          <h2 class="app-card-title" id="judulPeserta">Peserta (<span id="jumlahPeserta">24</span>)</h2>
+          <h2 class="app-card-title" id="judulPeserta">Peserta (<span id="jumlahPeserta">0</span>)</h2>
           <span class="tombol-nonaktif-wrap" id="wrapTambah">
             <button type="button" class="btn btn-primary" id="tombolTambahPeserta">+ Tambah Peserta</button>
           </span>
@@ -153,19 +218,20 @@
               <thead>
                 <tr><th scope="col">No</th><th scope="col">Nama</th><th scope="col">Peran</th><th scope="col">Email</th><th scope="col">Kehadiran</th><th scope="col">Aksi</th></tr>
               </thead>
-              <tbody id="tabelPeserta"></tbody>
+              <tbody id="tabelPeserta"><tr><td colspan="6" class="text-center">Belum ada data peserta.</td></tr></tbody>
             </table>
           </div>
         </div>
 
         <div class="tabel-footer">
-          <span id="infoPeserta" aria-live="polite">Menampilkan 1&ndash;6 dari 24 peserta</span>
+          <span id="infoPeserta" aria-live="polite">Belum ada data peserta.</span>
           <nav aria-label="Navigasi halaman peserta" id="navPeserta">
             <ul class="pagination" id="paginasiPeserta"></ul>
           </nav>
         </div>
       </section>
       </div>
+      <?php endif; ?>
 
     </main>
   </div>
